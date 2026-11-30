@@ -252,7 +252,9 @@ Mientras Supabase no esté configurado, el acceso funciona en **modo desarrollo*
 
 ## Modelo de datos
 
-Se encuentra en `supabase/migrations/001_initial_schema.sql`. Incluye tablas para perfiles, comisiones, tipos de residuo, tachos, registros de residuos (con cancelación lógica), tareas (con cancelación lógica), campañas, reuniones, acuerdos, entregas, problemas de tacho y actividades, con claves primarias/foráneas, restricciones CHECK, índices y políticas RLS.
+El setup completo de Supabase (esquema, políticas RLS, catálogos y datos de prueba) está en un único archivo: `supabase/setup_completo.sql`. Incluye tablas para perfiles, comisiones, tipos de residuo, tachos, registros de residuos (con cancelación lógica), tareas (con cancelación lógica), campañas, reuniones, acuerdos, entregas, problemas de tacho y actividades, con claves primarias/foráneas, restricciones CHECK, índices y políticas RLS.
+
+Para usarlo: crear primero los usuarios en Supabase → Authentication → Users → Add user (según las cuentas indicadas al inicio del archivo) y después ejecutar `supabase/setup_completo.sql` en el SQL Editor.
 
 ## Variables de entorno
 
