@@ -106,6 +106,7 @@ async function manejarLogin() {
     const respuesta = await authService.login(form.value.correo, form.value.password)
     if (respuesta.exito && respuesta.data) {
       auth.setUsuario(respuesta.data)
+      if (auth.setUsuarioCache) auth.setUsuarioCache(respuesta.data)
       const redirect = router.currentRoute.value.query.redirect || 'panel'
       if (redirect.startsWith('/')) {
         router.push({ path: redirect })

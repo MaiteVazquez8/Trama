@@ -66,7 +66,7 @@ import TarjetaDatos from '@/components/TarjetaDatos.vue'
 
 const auth = inject('auth')
 const modoDesarrollo = computed(() => auth && auth.simulado)
-const editable = computed(() => auth && auth.autenticado && (auth.rol === 'administrador' || auth.rol === 'integrante'))
+const editable = computed(() => auth && auth.autenticado && (auth.usuario && (auth.usuario.rol === 'administrador' || auth.usuario.rol === 'integrante')))
 
 const error = ref(null)
 const exito = ref(null)

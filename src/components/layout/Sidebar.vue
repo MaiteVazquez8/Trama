@@ -27,6 +27,7 @@
 
     <div class="sidebar-user">
       <p class="sidebar-user-nombre">{{ nombreUsuario }}</p>
+      <p class="sidebar-user-email">{{ correoUsuario }}</p>
       <p class="sidebar-user-rol">{{ rolTexto }}</p>
       <button class="sidebar-logout" type="button" @click="cerrarSesion">Cerrar sesión</button>
     </div>
@@ -53,7 +54,7 @@ defineProps({
 
 const emit = defineEmits(['cerrar'])
 
-const esAdmin = computed(() => auth && auth.rol === 'administrador')
+const esAdmin = computed(() => auth && auth.usuario && auth.usuario.rol === 'administrador')
 const comision = computed(() => (auth && auth.comision) || null)
 const puedeVerSeguimiento = computed(() =>
   esAdmin.value || ['com-1', 'com-4'].includes(comision.value)
@@ -136,6 +137,7 @@ const rutaActual = computed(() => {
 })
 
 const nombreUsuario = computed(() => (auth && auth.usuario && auth.usuario.nombre) || 'Integrante')
+const correoUsuario = computed(() => (auth && auth.usuario && auth.usuario.email) || 'Sin sesión')
 
 const rolTexto = computed(() => {
   const rol = auth && auth.usuario && auth.usuario.rol
@@ -154,6 +156,7 @@ async function cerrarSesion() {
   } catch (e) {
     // Se ignora: igualmente se vuelve al login.
   }
+  if (auth && auth.setUsuarioCache) auth.setUsuarioCache(null)
   if (auth && auth.limpiar) auth.limpiar()
   router.push({ name: 'login' })
   emit('cerrar')
@@ -173,10 +176,17 @@ async function cerrarSesion() {
   font-size: 0.92rem;
 }
 
+.sidebar-user-email {
+  font-size: 0.72rem;
+  color: rgba(251, 245, 221, 0.6);
+  margin-top: 2px;
+  overflow-wrap: anywhere;
+}
+
 .sidebar-user-rol {
   font-size: 0.8rem;
   color: rgba(251, 245, 221, 0.75);
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .sidebar-logout {

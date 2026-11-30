@@ -10,6 +10,9 @@
   --color-negro: #000000;
   --color-blanco: #FFFFFF;
 
+  /* Verde pensado para TEXTO sobre superficies (claro / oscuro) */
+  --texto-verde: #0D530E;
+
   /* Superficies y texto (según mocks Web claro) */
   --fondo-app: #FBF5DD;
   --fondo-tarjeta: #FFFFFF;
@@ -98,6 +101,7 @@
   --cargando-texto: #9DB8D6;
   --cargando-borde: #2E3D4E;
   --color-verde: #57A85A;
+  --texto-verde: #8FD695;
 
   --sidebar-bg: #0A2F0B;
   --sidebar-texto: #FBF5DD;
@@ -654,6 +658,12 @@ img {
   border-color: var(--verde);
 }
 
+/* Los desplegables nativos también siguen el tema (claro / oscuro) */
+select option {
+  background-color: var(--fondo-tarjeta);
+  color: var(--texto);
+}
+
 .form-hint {
   font-size: 0.78rem;
   color: var(--texto-suave);
@@ -728,6 +738,24 @@ th {
   letter-spacing: 0.5px;
 }
 
+/* Botones de acción: alineados en una columna, todos del mismo ancho */
+.acciones-col {
+  min-width: 150px;
+  white-space: normal;
+}
+
+td.acciones-col .btn {
+  display: flex;
+  width: 132px;
+  margin: 0 0 6px 0;
+  padding: 6px 12px;
+  font-size: 0.78rem;
+}
+
+td.acciones-col .btn:last-child {
+  margin-bottom: 0;
+}
+
 tr:last-child td {
   border-bottom: none;
 }
@@ -799,7 +827,7 @@ tr:hover td {
   margin-top: 4px;
 }
 
-.cumplido { color: var(--color-verde); }
+.cumplido { color: var(--texto-verde); }
 .no-cumplido { color: var(--error-texto); }
 
 /* ---------- Barra de búsqueda y filtros ---------- */

@@ -316,12 +316,12 @@ function exportarHistorial() {
 
 .tarjeta-tabla { padding: 0; overflow: hidden; }
 .tarjeta-tabla .tabla { border: none; border-radius: 0; }
-.acciones-col { white-space: nowrap; }
-.acciones-col .btn { margin-bottom: 6px; width: 100%; }
+
+
 
 .pie { margin-top: 14px; font-size: 0.88rem; color: var(--texto-suave); text-align: right; }
 
 @media (max-width: 700px) {
-  .acciones-col .btn { width: auto; margin-bottom: 4px; }
+
 }
 </style>

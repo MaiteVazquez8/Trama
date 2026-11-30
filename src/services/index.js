@@ -59,7 +59,8 @@ export const authService = {
         password,
       })
       if (error) return respuesta(null, error)
-      return respuesta(await obtenerPerfilDeUsuario(data.user))
+      // obtenerPerfilDeUsuario ya devuelve una respuesta: NO volver a envolver.
+      return obtenerPerfilDeUsuario(data.user)
     }
     await demora()
     const perfil = tabla('perfiles').find((p) => p.email === email && p.activo)
@@ -87,7 +88,7 @@ export const authService = {
           activo: true,
         })
       }
-      return respuesta(await obtenerPerfilDeUsuario(data.user))
+      return obtenerPerfilDeUsuario(data.user)
     }
     await demora()
     const yaExiste = tabla('perfiles').some((p) => p.email === datos.email)
@@ -119,7 +120,7 @@ export const authService = {
         data: { user },
       } = await supabase.auth.getUser()
       if (!user) return respuesta(null)
-      return respuesta(await obtenerPerfilDeUsuario(user))
+      return obtenerPerfilDeUsuario(user)
     }
     await demora()
     // En modo desarrollo no hay sesión persistente real; se informa al llamante.
@@ -129,11 +130,22 @@ export const authService = {
 
 async function obtenerPerfilDeUsuario(user) {
   if (tieneSupabase) {
-    const { data, error } = await supabase
+    // Busca por id y, si no coincide (puede quedar un perfil viejo con otro
+    // UUID de los seeds), busca por email para no perder el rol real.
+    let { data, error } = await supabase
       .from('perfiles')
       .select('*')
       .eq('id', user.id)
-      .single()
+      .maybeSingle()
+    if (!data && user.email) {
+      const porEmail = await supabase
+        .from('perfiles')
+        .select('*')
+        .eq('email', user.email)
+        .maybeSingle()
+      data = porEmail.data
+      error = porEmail.error
+    }
     if (error) return respuesta(null, error)
     return respuesta(data)
   }

@@ -122,7 +122,7 @@ import TarjetaStat from '@/components/TarjetaStat.vue'
 import TarjetaDatos from '@/components/TarjetaDatos.vue'
 
 const auth = inject('auth')
-const esAdmin = computed(() => auth && auth.rol === 'administrador')
+const esAdmin = computed(() => auth && auth.usuario && auth.usuario.rol === 'administrador')
 const modoDesarrollo = computed(() => auth && auth.simulado)
 
 const cargando = ref(true)
@@ -240,11 +240,11 @@ async function cambiarEstadoUsuario(u) {
 
 .tarjeta-tabla { padding: 0; overflow: hidden; }
 .tarjeta-tabla .tabla { border: none; border-radius: 0; }
-.acciones-col { white-space: nowrap; }
-.acciones-col .btn { margin-bottom: 6px; width: 100%; }
+
+
 
 @media (max-width: 700px) {
-  .acciones-col .btn { width: auto; margin-bottom: 4px; }
+
   .acciones { justify-content: stretch; flex-direction: column-reverse; }
 }
 </style>

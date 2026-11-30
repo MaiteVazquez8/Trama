@@ -239,7 +239,7 @@ async function editarEntrega(e) {
 
 .tarjeta-tabla { padding: 0; overflow: hidden; }
 .tarjeta-tabla .tabla { border: none; border-radius: 0; }
-.acciones-col { white-space: nowrap; }
+
 
 @media (max-width: 700px) {
   .acciones { justify-content: stretch; flex-direction: column-reverse; }

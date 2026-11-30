@@ -2,22 +2,27 @@
   <div class="landing">
     <!-- Hero -->
     <section class="hero">
-      <div class="hero-contenido">
-        <span class="hero-badge">Organizamos también transforma</span>
-        <h1>Una comunidad que separa, aprende y coopera.</h1>
-        <p class="hero-texto">
-          Trama conecta a la comunidad educativa para recuperar residuos, organizar acciones y
-          sostener un vínculo justo con cooperativas recicladoras.
-        </p>
-        <div class="hero-acciones">
-          <button class="btn btn-primary btn-lg" type="button" @click="irRegistro">Quiero participar</button>
-          <button class="btn btn-outline btn-lg" type="button" @click="irASeccion('como-funciona')">Conocer el proyecto</button>
+      <div class="hero-inner">
+        <div class="hero-contenido">
+          <span class="hero-badge">Organizamos también transforma</span>
+          <h1>Una comunidad que separa, aprende y coopera.</h1>
+          <p class="hero-texto">
+            Trama conecta a la comunidad educativa para recuperar residuos, organizar acciones y
+            sostener un vínculo justo con cooperativas recicladoras.
+          </p>
+          <div class="hero-acciones">
+            <button class="btn btn-primary btn-lg" type="button" @click="irRegistro">Quiero participar</button>
+            <button class="btn btn-outline btn-lg" type="button" @click="irASeccion('como-funciona')">Conocer el proyecto</button>
+          </div>
+        </div>
+        <div class="hero-ilustracion" aria-hidden="true">
+          <img src="/img/hero-personas.png" alt="" />
         </div>
       </div>
-      <div class="hero-ilustracion" aria-hidden="true">
-        <img src="/img/hero-personas.png" alt="" />
-      </div>
     </section>
+
+    <!-- Separador entre el hero y "Qué es Trama" -->
+    <hr class="hero-separador" />
 
     <!-- Qué es Trama -->
     <section id="que-es-trama" class="fila-resumen fondo-blanco">
@@ -191,6 +196,10 @@ function irASeccion(id) {
 /* ---------- Hero ---------- */
 .hero {
   background: var(--fondo-crema);
+  width: 100%;
+}
+
+.hero-inner {
   display: grid;
   grid-template-columns: 1.15fr 1fr;
   align-items: center;
@@ -245,6 +254,16 @@ function irASeccion(id) {
 .hero-ilustracion img {
   width: min(100%, 420px);
   height: auto;
+}
+
+/* Línea de separación a todo el ancho */
+/* Misma línea sutil que separa el header del hero */
+.hero-separador {
+  border: 0;
+  margin: 0;
+  height: 1px;
+  width: 100%;
+  background-color: var(--borde);
 }
 
 /* ---------- Filas de resumen ---------- */
@@ -401,7 +420,7 @@ function irASeccion(id) {
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .hero {
+  .hero-inner {
     grid-template-columns: 1fr;
     padding: 28px 18px 36px 18px;
     text-align: left;

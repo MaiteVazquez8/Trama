@@ -16,16 +16,17 @@
       subtitulo="Desempeño de Trama en un período seleccionable · Para imprimir o guardar como PDF"
     >
       <template #accion>
-        <PeriodoSelector
-          id="informe-periodo"
-          v-model="periodo"
-          :meses="datos ? datos.periodosDisponibles : [periodo]"
-          class="no-print"
-          @update:modelValue="cargar"
-        />
-        <button class="btn btn-primary no-print" :disabled="cargando || !datos" @click="imprimir">
-          Imprimir / Guardar PDF
-        </button>
+        <div class="informe-acciones no-print">
+          <PeriodoSelector
+            id="informe-periodo"
+            v-model="periodo"
+            :meses="datos ? datos.periodosDisponibles : [periodo]"
+            @update:modelValue="cargar"
+          />
+          <button class="btn btn-primary" :disabled="cargando || !datos" @click="imprimir">
+            Imprimir / Guardar PDF
+          </button>
+        </div>
       </template>
     </VistaEncabezado>
 
@@ -385,6 +386,13 @@ function imprimir() {
 <style scoped>
 .informe { width: 100%; }
 
+.informe-acciones {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
 .banner-simulado {
   margin: 6px 0 16px 0;
   padding: 12px 16px;
@@ -406,7 +414,7 @@ function imprimir() {
   line-height: 1.5;
 }
 .informe-portada { border-bottom: 2px solid var(--color-verde); padding-bottom: 14px; margin-bottom: 16px; }
-.informe-proyecto { font-size: 0.8rem; font-weight: 800; color: var(--color-verde); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+.informe-proyecto { font-size: 0.8rem; font-weight: 800; color: var(--texto-verde); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
 .informe-documento h1 { font-size: 1.55rem; margin-bottom: 12px; }
 .informe-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px 18px; }
 .informe-meta div { background: var(--fondo-encabezado-tabla); border-radius: var(--radio-campo); padding: 8px 12px; }
@@ -416,14 +424,14 @@ function imprimir() {
 .informe-real { color: var(--exito-texto); }
 
 .informe-documento section { margin-bottom: 18px; }
-.informe-documento h2 { font-size: 1.05rem; color: var(--color-verde-oscuro); border-bottom: 1px solid var(--borde); padding-bottom: 4px; margin-bottom: 8px; }
+.informe-documento h2 { font-size: 1.05rem; color: var(--texto-verde); border-bottom: 1px solid var(--borde); padding-bottom: 4px; margin-bottom: 8px; }
 .informe-documento ul { padding-left: 20px; }
 .informe-documento li { margin: 4px 0; }
 
 .kpi-tabla { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
 .kpi-tabla th, .kpi-tabla td { border: 1px solid var(--borde); padding: 7px 9px; vertical-align: top; text-align: left; }
 .kpi-tabla thead th { background: var(--fondo-encabezado-tabla); text-transform: uppercase; font-size: 0.72rem; letter-spacing: 0.04em; color: var(--texto-suave); }
-.fila-prioritario td:first-child::after { content: ' ★'; color: var(--color-verde); }
+.fila-prioritario td:first-child::after { content: ' ★'; color: var(--texto-verde); }
 .detalle-celda { display: block; font-size: 0.72rem; color: var(--texto-suave); margin-top: 3px; font-weight: 400; }
 .nota-tabla { font-size: 0.74rem; color: var(--texto-suave); margin-top: 6px; }
 .informe-grafico { margin: 10px 0 16px 0; }

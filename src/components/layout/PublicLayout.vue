@@ -14,6 +14,7 @@
         </nav>
 
         <div class="public-header-actions">
+          <ToggleTema />
           <button class="btn btn-outline btn-sm public-btn-login" type="button" @click="irLogin">Iniciar sesión</button>
           <button class="btn btn-primary btn-sm" type="button" @click="irRegistro">Sumarme</button>
           <button class="btn-menu-publico" type="button" :aria-expanded="menuAbierto" @click="menuAbierto = !menuAbierto">Menú</button>
@@ -27,6 +28,7 @@
         <a href="#impacto" @click="irASeccion('impacto', $event); menuAbierto = false">Impacto</a>
         <a href="#" @click.prevent="menuAbierto = false; irLogin()">Iniciar sesión</a>
         <a href="#" class="public-menu-sumarme" @click.prevent="menuAbierto = false; irRegistro()">Sumarme</a>
+        <div class="public-menu-tema"><ToggleTema /></div>
       </div>
     </header>
 
@@ -59,6 +61,7 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
 import Logo from './Logo.vue'
+import ToggleTema from '../ToggleTema.vue'
 
 const router = useRouter()
 const menuAbierto = ref(false)
@@ -118,6 +121,10 @@ function irASeccion(id, evento) {
 
 .public-menu-sumarme {
   color: var(--verde) !important;
+}
+
+.public-menu-tema {
+  padding-top: 12px;
 }
 
 @media (max-width: 1100px) {

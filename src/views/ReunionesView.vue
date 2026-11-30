@@ -2,7 +2,7 @@
   <div class="reuniones">
     <VistaEncabezado titulo="Reuniones" subtitulo="Agenda, asistencia y próximos encuentros">
       <template #accion>
-        <button v-if="esAdmin" class="btn btn-primary" @click="toggleNuevo">
+        <button v-if="auth && auth.usuario && auth.usuario.rol === 'administrador'" class="btn btn-primary" @click="toggleNuevo">
           {{ formAbierto ? 'Cancelar' : 'Agendar reunión' }}
         </button>
       </template>
@@ -36,7 +36,7 @@
       </TarjetaDatos>
     </div>
 
-    <div v-if="formAbierto && esAdmin" class="card tarjeta-form">
+    <div v-if="formAbierto && auth && auth.usuario && auth.usuario.rol === 'administrador'" class="card tarjeta-form">
       <h3>Registrar reunión</h3>
       <form @submit.prevent="guardarReunion" class="formulario">
         <div class="grupo">
@@ -91,7 +91,7 @@ import TarjetaStat from '@/components/TarjetaStat.vue'
 import TarjetaDatos from '@/components/TarjetaDatos.vue'
 
 const auth = inject('auth')
-const esAdmin = computed(() => auth && auth.rol === 'administrador')
+const esAdmin = computed(() => auth && auth.usuario && auth.usuario.rol === 'administrador')
 
 const cargando = ref(true)
 const error = ref(null)

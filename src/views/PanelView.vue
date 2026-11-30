@@ -86,7 +86,7 @@ import TarjetaDatos from '@/components/TarjetaDatos.vue'
 const auth = inject('auth')
 const router = useRouter()
 
-const esAdmin = computed(() => auth && auth.rol === 'administrador')
+const esAdmin = computed(() => auth && auth.usuario && auth.usuario.rol === 'administrador')
 const modoDesarrollo = computed(() => auth && auth.simulado)
 
 const mensaje = ref(null)

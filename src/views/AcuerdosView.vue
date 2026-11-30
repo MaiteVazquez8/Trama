@@ -2,7 +2,7 @@
   <div class="acuerdos">
     <VistaEncabezado titulo="Acuerdos" subtitulo="Decisiones colectivas y seguimiento">
       <template #accion>
-        <button v-if="esAdmin" class="btn btn-primary" @click="toggleNuevo">
+        <button v-if="auth && auth.usuario && auth.usuario.rol === 'administrador'" class="btn btn-primary" @click="toggleNuevo">
           {{ formAbierto ? 'Cancelar' : 'Nuevo acuerdo' }}
         </button>
       </template>
@@ -38,7 +38,7 @@
       </TarjetaDatos>
     </div>
 
-    <div v-if="formAbierto && esAdmin" class="card tarjeta-form">
+    <div v-if="formAbierto && auth && auth.usuario && auth.usuario.rol === 'administrador'" class="card tarjeta-form">
       <h3>Registrar acuerdo</h3>
       <form @submit.prevent="guardarAcuerdo" class="formulario">
         <div class="grupo">
@@ -117,7 +117,7 @@ import TarjetaStat from '@/components/TarjetaStat.vue'
 import TarjetaDatos from '@/components/TarjetaDatos.vue'
 
 const auth = inject('auth')
-const esAdmin = computed(() => auth && auth.rol === 'administrador')
+const esAdmin = computed(() => auth && auth.usuario && auth.usuario.rol === 'administrador')
 
 const cargando = ref(true)
 const error = ref(null)
@@ -228,7 +228,7 @@ textarea.entrada { resize: vertical; }
 
 .tarjeta-tabla { padding: 0; overflow: hidden; }
 .tarjeta-tabla .tabla { border: none; border-radius: 0; }
-.acciones-col { white-space: nowrap; }
+
 
 @media (max-width: 700px) {
   .form-row { grid-template-columns: 1fr; }

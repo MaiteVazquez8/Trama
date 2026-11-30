@@ -102,10 +102,10 @@
 </template>
 
 <script setup>
-import { ref, inject, computed, onMounted } from 'vue'
+import { ref, inject, computed, onMounted, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { perfilesService } from '@/services'
-import { obtenerTemaPreferido, guardarTema } from '@/utils/tema'
+import { obtenerTemaPreferido, guardarTema, aplicarTema, temaEfectivo } from '@/utils/tema'
 
 import Alerta from '@/components/Alerta.vue'
 import VistaEncabezado from '@/components/VistaEncabezado.vue'
@@ -139,6 +139,13 @@ onMounted(() => {
   } catch (e) {
     // Preferencias no disponibles: se usan los valores por defecto.
   }
+  aplicarTema(preferencias.value.tema)
+})
+
+// Si el tema se cambia desde el botón de la barra, el selector refleja la
+// preferencia guardada (sin forzar 'auto' cuando el cambio viene del sistema).
+watch(temaEfectivo, () => {
+  preferencias.value.tema = obtenerTemaPreferido()
 })
 
 const avisosActivos = computed(() =>

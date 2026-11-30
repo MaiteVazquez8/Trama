@@ -229,7 +229,7 @@ textarea.entrada { resize: vertical; }
 
 .tarjeta-tabla { padding: 0; overflow: hidden; }
 .tarjeta-tabla .tabla { border: none; border-radius: 0; }
-.acciones-col { white-space: nowrap; }
+
 
 @media (max-width: 700px) {
   .form-row { grid-template-columns: 1fr; }

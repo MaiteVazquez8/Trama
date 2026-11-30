@@ -272,10 +272,10 @@ async function cancelarTarea(t) {
 
 .cargando { text-align: center; padding: 24px; color: var(--texto-suave); font-size: 0.95rem; }
 
-.acciones-col { white-space: nowrap; }
-.acciones-col .btn { margin-bottom: 6px; width: 100%; }
+
+
 
 @media (max-width: 700px) {
-  .acciones-col .btn { width: auto; margin-bottom: 4px; }
+
 }
 </style>

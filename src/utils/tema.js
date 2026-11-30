@@ -1,7 +1,12 @@
 /* Preferencia de tema de la interfaz (claro / oscuro / automático).
    Se guarda en localStorage y se aplica en <html data-theme>. */
 
+import { ref } from 'vue'
+
 const CLAVE = 'trama-tema'
+
+/** Tema efectivo ('claro' | 'oscuro'), reactivo para los componentes. */
+export const temaEfectivo = ref('claro')
 
 export function obtenerTemaPreferido() {
   try {
@@ -21,6 +26,7 @@ function temaDelSistema() {
 export function aplicarTema(preferencia) {
   const efectivo = preferencia === 'auto' ? temaDelSistema() : preferencia
   document.documentElement.setAttribute('data-theme', efectivo === 'oscuro' ? 'dark' : 'light')
+  temaEfectivo.value = efectivo
   return efectivo
 }
 
