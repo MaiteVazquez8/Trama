@@ -65,21 +65,31 @@ export function soloActivos(lista) {
   return lista.filter((r) => r.estado === 'activo')
 }
 
-export function calcularRecuperado(registrosActivos) {
+// En modo prueba el id 'tr-6' era "residuos comunes". Con Supabase los ids
+// son UUID, así que la categoría se toma del catálogo (o de la relación).
+export function esNoReciclable(registro, tipos = []) {
+  const relacion = registro.tipos_residuo
+  if (relacion && relacion.categoria) return relacion.categoria === 'no-reciclable'
+  const tipo = tipos.find((t) => t.id === registro.tipoResiduo)
+  if (tipo && tipo.categoria) return tipo.categoria === 'no-reciclable'
+  return registro.tipoResiduo === 'tr-6'
+}
+
+export function calcularRecuperado(registrosActivos, tipos = []) {
   const porMaterial = new Map()
   let totalKg = 0
   for (const r of registrosActivos) {
+    if (esNoReciclable(r, tipos)) continue
     const kg = Number(r.cantidadKg || 0)
-    if (r.tipoResiduo === 'tr-6') continue
     totalKg += kg
     porMaterial.set(r.tipoResiduo, (porMaterial.get(r.tipoResiduo) || 0) + kg)
   }
   return { totalKg, porMaterial }
 }
 
-export function calcularSeparacion(registrosActivos) {
+export function calcularSeparacion(registrosActivos, tipos = []) {
   const total = registrosActivos.length
-  const correctos = registrosActivos.filter((r) => r.tipoResiduo !== 'tr-6').length
+  const correctos = registrosActivos.filter((r) => !esNoReciclable(r, tipos)).length
   const porcentaje = total > 0 ? Math.round((correctos / total) * 100) : null
   return { correctos, total, porcentaje }
 }
@@ -197,16 +207,16 @@ function construirResultados(ctx) {
   const esTodos = periodo === 'todos'
 
   // KPI 1 — materiales recuperados
-  const { totalKg, porMaterial } = calcularRecuperado(registrosPeriodo)
+  const { totalKg, porMaterial } = calcularRecuperado(registrosPeriodo, tipos)
   const mesesConRecuperacion = esTodos
-    ? new Set(registrosTodos.filter((r) => r.tipoResiduo !== 'tr-6').map((r) => mesDeFecha(r.fecha))).size || 1
+    ? new Set(registrosTodos.filter((r) => !esNoReciclable(r, tipos)).map((r) => mesDeFecha(r.fecha))).size || 1
     : 1
   const kgPromedioMensual = esTodos ? totalKg / mesesConRecuperacion : totalKg
   const cumplidoRecuperado = kgPromedioMensual >= META_KG_RECUPERADOS
 
   // KPI 2 — separación correcta
   const { correctos, total: totalRevisados, porcentaje: porcentajeSeparados } =
-    calcularSeparacion(registrosPeriodo)
+    calcularSeparacion(registrosPeriodo, tipos)
   const cumplimientoSeparados = porcentajeSeparados != null
     && porcentajeSeparados >= META_SEPARACION
 

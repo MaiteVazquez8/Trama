@@ -9,6 +9,7 @@
 
 import { supabase, tieneSupabase } from '../supabase/client'
 import datosPrueba from '../mocks/datosPrueba'
+import { normalizar, aSupabase } from './mapeo'
 import { cargarDatosPeriodo, mesActualClave } from './kpi'
 
 const SIMULADO = !tieneSupabase
@@ -20,7 +21,9 @@ const demora = (ms = 350) => new Promise((resolve) => setTimeout(resolve, ms))
 const clonar = (objeto) => JSON.parse(JSON.stringify(objeto))
 
 const respuesta = (data = null, error = null, simulado = SIMULADO) => ({
-  data,
+  // Normaliza snake_case de Supabase -> camelCase usado por las vistas.
+  // Con datos ficticios no hace nada (ya vienen en camelCase).
+  data: normalizar(data),
   error,
   exito: !error,
   simulado,
@@ -162,7 +165,7 @@ export const perfilesService = {
 
   async crear(datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('perfiles').insert(datos).select().single()
+      const { data, error } = await supabase.from('perfiles').insert(aSupabase(datos)).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -175,7 +178,7 @@ export const perfilesService = {
     if (tieneSupabase) {
       const { data, error } = await supabase
         .from('perfiles')
-        .update(datos)
+        .update(aSupabase(datos))
         .eq('id', id)
         .select()
         .single()
@@ -220,7 +223,7 @@ export const comisionesService = {
 
   async crear(datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('comisiones').insert(datos).select().single()
+      const { data, error } = await supabase.from('comisiones').insert(aSupabase(datos)).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -233,7 +236,7 @@ export const comisionesService = {
     if (tieneSupabase) {
       const { data, error } = await supabase
         .from('comisiones')
-        .update(datos)
+        .update(aSupabase(datos))
         .eq('id', id)
         .select()
         .single()
@@ -295,7 +298,7 @@ export const tachosService = {
 
   async crear(datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('tachos').insert(datos).select().single()
+      const { data, error } = await supabase.from('tachos').insert(aSupabase(datos)).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -306,7 +309,7 @@ export const tachosService = {
 
   async actualizar(id, datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('tachos').update(datos).eq('id', id).select().single()
+      const { data, error } = await supabase.from('tachos').update(aSupabase(datos)).eq('id', id).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -365,7 +368,7 @@ export const registrosResiduoService = {
 
   async crear(datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('registros_residuo').insert(datos).select().single()
+      const { data, error } = await supabase.from('registros_residuo').insert(aSupabase(datos)).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -383,7 +386,7 @@ export const registrosResiduoService = {
     if (tieneSupabase) {
       const { data, error } = await supabase
         .from('registros_residuo')
-        .update(datos)
+        .update(aSupabase(datos))
         .eq('id', id)
         .select()
         .single()
@@ -443,7 +446,7 @@ export const tareasService = {
 
   async crear(datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('tareas').insert(datos).select().single()
+      const { data, error } = await supabase.from('tareas').insert(aSupabase(datos)).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -454,7 +457,7 @@ export const tareasService = {
 
   async actualizar(id, datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('tareas').update(datos).eq('id', id).select().single()
+      const { data, error } = await supabase.from('tareas').update(aSupabase(datos)).eq('id', id).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -502,7 +505,7 @@ export const campañasService = {
 
   async crear(datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('campañas').insert(datos).select().single()
+      const { data, error } = await supabase.from('campañas').insert(aSupabase(datos)).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -513,7 +516,7 @@ export const campañasService = {
 
   async actualizar(id, datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('campañas').update(datos).eq('id', id).select().single()
+      const { data, error } = await supabase.from('campañas').update(aSupabase(datos)).eq('id', id).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -538,7 +541,7 @@ export const reunionesService = {
 
   async crear(datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('reuniones').insert(datos).select().single()
+      const { data, error } = await supabase.from('reuniones').insert(aSupabase(datos)).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -560,7 +563,7 @@ export const acuerdosService = {
 
   async crear(datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('acuerdos').insert(datos).select().single()
+      const { data, error } = await supabase.from('acuerdos').insert(aSupabase(datos)).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -571,7 +574,7 @@ export const acuerdosService = {
 
   async actualizar(id, datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('acuerdos').update(datos).eq('id', id).select().single()
+      const { data, error } = await supabase.from('acuerdos').update(aSupabase(datos)).eq('id', id).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -596,7 +599,7 @@ export const entregasService = {
 
   async crear(datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('entregas').insert(datos).select().single()
+      const { data, error } = await supabase.from('entregas').insert(aSupabase(datos)).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -607,7 +610,7 @@ export const entregasService = {
 
   async actualizar(id, datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('entregas').update(datos).eq('id', id).select().single()
+      const { data, error } = await supabase.from('entregas').update(aSupabase(datos)).eq('id', id).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -637,7 +640,7 @@ export const problemasTachoService = {
 
   async crear(datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('problemas_tacho').insert(datos).select().single()
+      const { data, error } = await supabase.from('problemas_tacho').insert(aSupabase(datos)).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -648,7 +651,7 @@ export const problemasTachoService = {
 
   async actualizar(id, datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('problemas_tacho').update(datos).eq('id', id).select().single()
+      const { data, error } = await supabase.from('problemas_tacho').update(aSupabase(datos)).eq('id', id).select().single()
       return respuesta(data, error)
     }
     await demora()
@@ -677,7 +680,7 @@ export const actividadesService = {
 
   async crear(datos) {
     if (tieneSupabase) {
-      const { data, error } = await supabase.from('actividades').insert(datos).select().single()
+      const { data, error } = await supabase.from('actividades').insert(aSupabase(datos)).select().single()
       return respuesta(data, error)
     }
     await demora()
