@@ -219,12 +219,48 @@ alter table entregas enable row level security;
 alter table problemas_tacho enable row level security;
 alter table actividades enable row level security;
 
+-- --------------------------------------------------------------------------
+-- Helper para RLS: evita recursión infinita. Una política sobre `perfiles`
+-- no puede consultar `perfiles` directamente, porque la subconsulta volvería
+-- a evaluar las mismas políticas. SECURITY DEFINER ejecuta la consulta con
+-- los permisos del dueño de la función, omitiendo RLS. Se crea después de las
+-- tablas porque PostgreSQL valida el cuerpo de la función al crearla.
+-- --------------------------------------------------------------------------
+create or replace function public.tiene_rol(roles text[])
+returns boolean
+language sql
+security definer
+set search_path = public
+stable
+as $$
+  select exists (
+    select 1 from public.perfiles
+    where id = auth.uid()
+      and rol = any(roles)
+      and activo
+  );
+$$;
+
+revoke all on function public.tiene_rol(text[]) from public;
+grant execute on function public.tiene_rol(text[]) to authenticated;
+
 -- Lectura de catálogos y perfiles: cualquier usuario autenticado
-create policy "Catálogos y perfiles: lectura autenticados"
-  on comisiones, tipos_residuo, tachos, perfiles
-  for select
-  to authenticated
-  using (true);
+-- (PostgreSQL requiere una política por tabla; no admite listas separadas por coma)
+create policy "Comisiones: lectura autenticados"
+  on comisiones for select to authenticated using (true);
+
+-- El formulario de registro es público (rol anon), necesita leer las comisiones
+create policy "Comisiones: lectura pública"
+  on comisiones for select to anon using (true);
+
+create policy "Tipos de residuo: lectura autenticados"
+  on tipos_residuo for select to authenticated using (true);
+
+create policy "Tachos: lectura autenticados"
+  on tachos for select to authenticated using (true);
+
+create policy "Perfiles: lectura autenticados"
+  on perfiles for select to authenticated using (true);
 
 -- Los usuarios leen su propio perfil
 create policy "Perfiles: lectura propia"
@@ -239,7 +275,7 @@ create policy "Admin gestiona perfiles"
   for all
   to authenticated
   using (
-    exists (select 1 from perfiles p where p.id = auth.uid() and p.rol = 'administrador')
+    public.tiene_rol(array['administrador'])
   );
 
 create policy "Admin gestiona comisiones"
@@ -247,7 +283,30 @@ create policy "Admin gestiona comisiones"
   for all
   to authenticated
   using (
-    exists (select 1 from perfiles p where p.id = auth.uid() and p.rol = 'administrador')
+    public.tiene_rol(array['administrador'])
+  );
+
+-- Auto-registro: cada persona crea SOLO su propio perfil, sin poder
+-- autoasignarse el rol de administrador.
+create policy "Usuarios: crear su propio perfil"
+  on perfiles
+  for insert
+  to authenticated
+  with check (
+    auth.uid() = id
+    and rol in ('integrante','comunidad')
+    and activo = true
+  );
+
+create policy "Usuarios: actualizar su propio perfil"
+  on perfiles
+  for update
+  to authenticated
+  using (auth.uid() = id)
+  with check (
+    auth.uid() = id
+    and rol in ('integrante','comunidad')
+    and activo = true
   );
 
 -- Registros de residuos: lectura autenticados; creación por integrante/admin;
@@ -264,7 +323,7 @@ create policy "Registros: creación integrante o admin"
   to authenticated
   with check (
     auth.uid() = registrado_por
-    or exists (select 1 from perfiles p where p.id = auth.uid() and p.rol in ('administrador','integrante'))
+    or public.tiene_rol(array['administrador','integrante'])
   );
 
 create policy "Registros: actualización autor o admin"
@@ -273,7 +332,7 @@ create policy "Registros: actualización autor o admin"
   to authenticated
   using (
     auth.uid() = registrado_por
-    or exists (select 1 from perfiles p where p.id = auth.uid() and p.rol = 'administrador')
+    or public.tiene_rol(array['administrador'])
   );
 
 -- Tareas: lectura autenticados; creación admin/integrante;
@@ -289,7 +348,7 @@ create policy "Tareas: creación admin o integrante"
   for insert
   to authenticated
   with check (
-    exists (select 1 from perfiles p where p.id = auth.uid() and p.rol in ('administrador','integrante'))
+    public.tiene_rol(array['administrador','integrante'])
   );
 
 create policy "Tareas: actualización responsable o admin"
@@ -298,7 +357,7 @@ create policy "Tareas: actualización responsable o admin"
   to authenticated
   using (
     auth.uid() = responsable
-    or exists (select 1 from perfiles p where p.id = auth.uid() and p.rol = 'administrador')
+    or public.tiene_rol(array['administrador'])
   );
 
 -- Campañas: lectura autenticados; creación admin/integrante; actualización admin
@@ -313,7 +372,7 @@ create policy "Campañas: creación admin o integrante"
   for insert
   to authenticated
   with check (
-    exists (select 1 from perfiles p where p.id = auth.uid() and p.rol in ('administrador','integrante'))
+    public.tiene_rol(array['administrador','integrante'])
   );
 
 create policy "Campañas: actualización admin"
@@ -321,7 +380,7 @@ create policy "Campañas: actualización admin"
   for update
   to authenticated
   using (
-    exists (select 1 from perfiles p where p.id = auth.uid() and p.rol = 'administrador')
+    public.tiene_rol(array['administrador'])
   );
 
 -- Reuniones, acuerdos, entregas, problemas de tacho y actividades:
@@ -331,21 +390,21 @@ create policy "Reuniones: lectura autenticados"
 
 create policy "Reuniones: creación admin o integrante"
   on reuniones for insert to authenticated
-  with check (exists (select 1 from perfiles p where p.id = auth.uid() and p.rol in ('administrador','integrante')));
+  with check (public.tiene_rol(array['administrador','integrante']));
 
 create policy "Acuerdos: lectura autenticados"
   on acuerdos for select to authenticated using (true);
 
 create policy "Acuerdos: creación admin o integrante"
   on acuerdos for insert to authenticated
-  with check (exists (select 1 from perfiles p where p.id = auth.uid() and p.rol in ('administrador','integrante')));
+  with check (public.tiene_rol(array['administrador','integrante']));
 
 create policy "Entregas: lectura autenticados"
   on entregas for select to authenticated using (true);
 
 create policy "Entregas: creación admin o integrante"
   on entregas for insert to authenticated
-  with check (exists (select 1 from perfiles p where p.id = auth.uid() and p.rol in ('administrador','integrante')));
+  with check (public.tiene_rol(array['administrador','integrante']));
 
 create policy "Problemas tacho: lectura autenticados"
   on problemas_tacho for select to authenticated using (true);
@@ -354,7 +413,7 @@ create policy "Problemas tacho: creación admin o integrante"
   on problemas_tacho for insert to authenticated
   with check (
     auth.uid() = reportado_por
-    or exists (select 1 from perfiles p where p.id = auth.uid() and p.rol in ('administrador','integrante'))
+    or public.tiene_rol(array['administrador','integrante'])
   );
 
 create policy "Actividades: lectura autenticados"
@@ -364,7 +423,7 @@ create policy "Actividades: creación admin o integrante"
   on actividades for insert to authenticated
   with check (
     auth.uid() = creado_por
-    or exists (select 1 from perfiles p where p.id = auth.uid() and p.rol in ('administrador','integrante'))
+    or public.tiene_rol(array['administrador','integrante'])
   );
 
 -- --------------------------------------------------------------------------

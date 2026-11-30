@@ -54,6 +54,8 @@ export const PERFILES = [
   { id: 'pf-3', email: 'mantenimiento@trama.edu', nombre: 'Integrante Mantenimiento', rol: 'integrante', comision: 'com-3', activo: true },
   { id: 'pf-4', email: 'organizacion@trama.edu', nombre: 'Integrante Organización', rol: 'integrante', comision: 'com-1', activo: true },
   { id: 'pf-5', email: 'comunidad@trama.edu', nombre: 'Comunidad Educativa', rol: 'comunidad', comision: null, activo: true },
+  // Cuenta administradora de prueba (password de desarrollo: admin1234).
+  { id: 'pf-6', email: 'admin@gmail.com', nombre: 'Administrador', rol: 'administrador', comision: null, activo: true },
 ]
 
 export const TACHOS = [
